@@ -18,9 +18,9 @@ from .serializer import HistorialEntradaSerializer
 from .forms import EntradaDiarioForm
 
 
-# ======================================================
+
 def login_requerido(vista):
-    @wraps(vista)
+    wraps(vista)
     def envoltura(request, *args, **kwargs):
         if not request.session.get('usuario_id'):
             return redirect('inicio')
@@ -28,9 +28,7 @@ def login_requerido(vista):
     return envoltura
 
 
-# ======================================================
-#  PÁGINAS WEB
-# ======================================================
+
 def inicio(request):
     """Pantalla de bienvenida = login contra la tabla Usuario."""
     if request.session.get('usuario_id'):
