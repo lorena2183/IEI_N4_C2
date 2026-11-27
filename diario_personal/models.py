@@ -1,6 +1,5 @@
+from django.db import models
 
-from django.db import model
-from django.contrib.auth.models import AbstractUser
 
 str_fecha_creacion = "Fecha Creación"
 str_fecha_actualizacion = "Fecha Actualización"
@@ -9,7 +8,7 @@ str_entrada ="Entrada"
 str_categoria = "Categoria"
 
 
-class Usuario(abstractUser):
+class Usuario(models.Model):
     nombre_usuario = models.CharField("Usuario",max_length=25,null=False)
     email = models.EmailField(null=True)
     contrasena = models.CharField(max_length=100,null=False)
