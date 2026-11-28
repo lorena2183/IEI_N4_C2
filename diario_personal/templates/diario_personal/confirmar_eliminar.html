@@ -1,0 +1,28 @@
+{% extends "diario_personal/base.html" %}
+
+{% block title %}{{ titulo_pagina }}{% endblock %}
+
+{% block page_title %}{{ titulo_pagina }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card card-diario">
+            <div class="card-body p-4 text-center">
+                <span class="display-4 d-block mb-2">🗑️</span>
+                <h2 class="h5">¿Seguro que quieres eliminar este registro?</h2>
+                <p class="fs-5 fw-semibold text-danger my-3">{{ object }}</p>
+                <p class="text-secondary small">
+                    Esta acción no se puede deshacer y también puede eliminar los registros que dependen de este.
+                </p>
+
+                <form method="post" class="d-flex justify-content-center gap-2 mt-4">
+                    {% csrf_token %}
+                    <a href="{{ url_cancelar }}" class="btn btn-light rounded-pill px-4">Cancelar</a>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4">Sí, eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

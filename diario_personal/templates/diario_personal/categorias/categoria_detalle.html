@@ -1,0 +1,35 @@
+{% extends "diario_personal/base.html" %}
+
+{% block title %}{{ categoria.nombre }}{% endblock %}
+
+{% block page_title %}{{ categoria.nombre }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card card-diario">
+            <div class="card-body p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Nombre</dt>
+                    <dd class="col-sm-8"><span class="badge badge-rosa fs-6">{{ categoria.nombre }}</span></dd>
+
+                    <dt class="col-sm-4">Descripción</dt>
+                    <dd class="col-sm-8">{{ categoria.descripcion }}</dd>
+
+                    <dt class="col-sm-4">Creada</dt>
+                    <dd class="col-sm-8">{{ categoria.created_at|date:"d/m/Y H:i" }}</dd>
+
+                    <dt class="col-sm-4">Última actualización</dt>
+                    <dd class="col-sm-8">{{ categoria.updated_at|date:"d/m/Y H:i" }}</dd>
+                </dl>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{% url 'categoria_lista' %}" class="btn btn-light rounded-pill px-4">← Volver</a>
+                    <a href="{% url 'categoria_editar' categoria.pk %}" class="btn btn-rosa">✏️ Editar</a>
+                    <a href="{% url 'categoria_eliminar' categoria.pk %}" class="btn btn-outline-danger rounded-pill px-4">🗑️ Eliminar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

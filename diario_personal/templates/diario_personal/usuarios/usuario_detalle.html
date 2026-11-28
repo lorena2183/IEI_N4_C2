@@ -1,0 +1,38 @@
+{% extends "diario_personal/base.html" %}
+
+{% block title %}{{ usuario.nombre_usuario }}{% endblock %}
+
+{% block page_title %}{{ usuario.nombre_usuario }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card card-diario">
+            <div class="card-body p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Usuario</dt>
+                    <dd class="col-sm-8">{{ usuario.nombre_usuario }}</dd>
+
+                    <dt class="col-sm-4">Correo electrónico</dt>
+                    <dd class="col-sm-8">{{ usuario.email|default:"—" }}</dd>
+
+                    <dt class="col-sm-4">Fecha de nacimiento</dt>
+                    <dd class="col-sm-8">{{ usuario.fecha_nacimiento|date:"d/m/Y" }}</dd>
+
+                    <dt class="col-sm-4">Creado</dt>
+                    <dd class="col-sm-8">{{ usuario.created_at|date:"d/m/Y H:i" }}</dd>
+
+                    <dt class="col-sm-4">Última actualización</dt>
+                    <dd class="col-sm-8">{{ usuario.updated_at|date:"d/m/Y H:i" }}</dd>
+                </dl>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{% url 'usuario_lista' %}" class="btn btn-light rounded-pill px-4">← Volver</a>
+                    <a href="{% url 'usuario_editar' usuario.pk %}" class="btn btn-rosa">✏️ Editar</a>
+                    <a href="{% url 'usuario_eliminar' usuario.pk %}" class="btn btn-outline-danger rounded-pill px-4">🗑️ Eliminar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

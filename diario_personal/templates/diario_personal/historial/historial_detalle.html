@@ -1,0 +1,42 @@
+{% extends "diario_personal/base.html" %}
+
+{% block title %}Cambio #{{ cambio.id }}{% endblock %}
+
+{% block page_title %}Cambio #{{ cambio.id }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card card-diario">
+            <div class="card-body p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Entrada</dt>
+                    <dd class="col-sm-8">
+                        <a href="{% url 'entrada_detalle' cambio.entrada.pk %}">{{ cambio.entrada.titulo }}</a>
+                        <small class="text-secondary">({{ cambio.entrada.fecha|date:"d/m/Y" }})</small>
+                    </dd>
+
+                    <dt class="col-sm-4">Cambio de estado</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-secondary">{{ cambio.estado_anterior }}</span>
+                        →
+                        <span class="badge badge-rosa">{{ cambio.estado_nuevo }}</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Fecha del cambio</dt>
+                    <dd class="col-sm-8">{{ cambio.fecha_cambio|date:"d/m/Y H:i" }}</dd>
+
+                    <dt class="col-sm-4">Comentario</dt>
+                    <dd class="col-sm-8">{{ cambio.comentario|default:"—"|linebreaksbr }}</dd>
+                </dl>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{% url 'historial_lista' %}" class="btn btn-light rounded-pill px-4">← Volver</a>
+                    <a href="{% url 'historial_editar' cambio.pk %}" class="btn btn-rosa">✏️ Editar</a>
+                    <a href="{% url 'historial_eliminar' cambio.pk %}" class="btn btn-outline-danger rounded-pill px-4">🗑️ Eliminar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -72,7 +72,7 @@
     {% with actual=request.resolver_match.url_name %}
     <nav class="navbar navbar-expand-lg navbar-dark navbar-diario mb-4">
         <div class="container">
-            <a class="navbar-brand" href="{% url 'entradas' %}">Diario Personal</a>
+            <a class="navbar-brand" href="{% url 'entrada_lista' %}">Diario Personal</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
                     aria-expanded="false" aria-label="Mostrar menú">
@@ -82,30 +82,30 @@
             <div class="collapse navbar-collapse" id="menuPrincipal">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link {% if actual == 'entradas' or actual == 'nueva_entrada' %}active{% endif %}"
-                           href="{% url 'entradas' %}">📔 Mi diario</a>
+                        <a class="nav-link {% if actual == 'entrada_lista' or actual == 'entrada_crear' or actual == 'entrada_detalle' or actual == 'entrada_editar' or actual == 'entrada_eliminar' %}active{% endif %}"
+                           href="{% url 'entrada_lista' %}">📔 Mi diario</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {% if actual == 'lista_categorias' %}active{% endif %}"
-                           href="{% url 'lista_categorias' %}">🗂️ Categorías</a>
+                        <a class="nav-link {% if actual|slice:':9' == 'categoria' %}active{% endif %}"
+                           href="{% url 'categoria_lista' %}">🗂️ Categorías</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {% if actual == 'lista_etiquetas' %}active{% endif %}"
-                           href="{% url 'lista_etiquetas' %}">🏷️ Etiquetas</a>
+                        <a class="nav-link {% if actual|slice:':8' == 'etiqueta' %}active{% endif %}"
+                           href="{% url 'etiqueta_lista' %}">🏷️ Etiquetas</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {% if actual == 'lista_historial' %}active{% endif %}"
-                           href="{% url 'lista_historial' %}">🕑 Historial</a>
+                        <a class="nav-link {% if actual|slice:':9' == 'historial' %}active{% endif %}"
+                           href="{% url 'historial_lista' %}">🕑 Historial</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {% if actual == 'lista_usuarios' %}active{% endif %}"
-                           href="{% url 'lista_usuarios' %}">👤 Usuarios</a>
+                        <a class="nav-link {% if actual|slice:':7' == 'usuario' %}active{% endif %}"
+                           href="{% url 'usuario_lista' %}">👤 Usuarios</a>
                     </li>
                 </ul>
 
                 <div class="d-flex align-items-center gap-3">
-                    {% if usuario %}
-                        <span class="navbar-text text-white">Hola, {{ usuario.nombre_usuario }} 🌷</span>
+                    {% if usuario_sesion %}
+                        <span class="navbar-text text-white">Hola, {{ usuario_sesion.nombre_usuario }} 🌷</span>
                     {% endif %}
                     <a class="btn btn-outline-light btn-sm rounded-pill px-3" href="{% url 'salir' %}">Salir</a>
                 </div>
@@ -119,6 +119,15 @@
             <h1 class="titulo-pagina">{% block page_title %}{% endblock %}</h1>
             <div>{% block page_actions %}{% endblock %}</div>
         </div>
+
+        {% if messages %}
+            {% for mensaje in messages %}
+            <div class="alert alert-success alert-dismissible fade show rounded-4" role="alert">
+                {{ mensaje }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
 
         {% block content %}{% endblock %}
     </main>

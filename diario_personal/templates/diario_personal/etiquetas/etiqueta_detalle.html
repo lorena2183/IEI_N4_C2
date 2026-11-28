@@ -1,0 +1,32 @@
+{% extends "diario_personal/base.html" %}
+
+{% block title %}#{{ etiqueta.nombre }}{% endblock %}
+
+{% block page_title %}#{{ etiqueta.nombre }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card card-diario">
+            <div class="card-body p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Nombre</dt>
+                    <dd class="col-sm-8"><span class="badge badge-lila fs-6">#{{ etiqueta.nombre }}</span></dd>
+
+                    <dt class="col-sm-4">Creada</dt>
+                    <dd class="col-sm-8">{{ etiqueta.created_at|date:"d/m/Y H:i" }}</dd>
+
+                    <dt class="col-sm-4">Última actualización</dt>
+                    <dd class="col-sm-8">{{ etiqueta.updated_at|date:"d/m/Y H:i" }}</dd>
+                </dl>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{% url 'etiqueta_lista' %}" class="btn btn-light rounded-pill px-4">← Volver</a>
+                    <a href="{% url 'etiqueta_editar' etiqueta.pk %}" class="btn btn-rosa">✏️ Editar</a>
+                    <a href="{% url 'etiqueta_eliminar' etiqueta.pk %}" class="btn btn-outline-danger rounded-pill px-4">🗑️ Eliminar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

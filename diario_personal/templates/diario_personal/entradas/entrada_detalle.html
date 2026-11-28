@@ -1,0 +1,53 @@
+{% extends "diario_personal/base.html" %}
+
+{% block title %}{{ entrada.titulo }}{% endblock %}
+
+{% block page_title %}{{ entrada.titulo }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-diario">
+            <div class="card-body p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Fecha y hora</dt>
+                    <dd class="col-sm-8">{{ entrada.fecha|date:"d/m/Y" }} · {{ entrada.hora|time:"H:i" }}</dd>
+
+                    <dt class="col-sm-4">Categoría</dt>
+                    <dd class="col-sm-8"><span class="badge badge-rosa">{{ entrada.categoria.nombre }}</span></dd>
+
+                    <dt class="col-sm-4">Etiquetas</dt>
+                    <dd class="col-sm-8">
+                        {% for et in entrada.etiquetas.all %}
+                            <span class="badge badge-lila">#{{ et.nombre }}</span>
+                        {% empty %}
+                            <span class="text-secondary">—</span>
+                        {% endfor %}
+                    </dd>
+
+                    <dt class="col-sm-4">Estado de ánimo</dt>
+                    <dd class="col-sm-8">{{ entrada.estado_animo }}</dd>
+
+                    <dt class="col-sm-4">Nivel de importancia</dt>
+                    <dd class="col-sm-8"><span class="badge bg-info">{{ entrada.nivel_importancia }}</span></dd>
+
+                    <dt class="col-sm-4">Contenido</dt>
+                    <dd class="col-sm-8">{{ entrada.contenido|linebreaksbr }}</dd>
+
+                    <dt class="col-sm-4">Creada</dt>
+                    <dd class="col-sm-8">{{ entrada.created_at|date:"d/m/Y H:i" }}</dd>
+
+                    <dt class="col-sm-4">Última actualización</dt>
+                    <dd class="col-sm-8">{{ entrada.updated_at|date:"d/m/Y H:i" }}</dd>
+                </dl>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{% url 'entrada_lista' %}" class="btn btn-light rounded-pill px-4">← Volver</a>
+                    <a href="{% url 'entrada_editar' entrada.pk %}" class="btn btn-rosa">✏️ Editar</a>
+                    <a href="{% url 'entrada_eliminar' entrada.pk %}" class="btn btn-outline-danger rounded-pill px-4">🗑️ Eliminar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,8 +1,8 @@
 {% extends "diario_personal/base.html" %}
 
-{% block title %}Nueva entrada{% endblock %}
+{% block title %}{{ titulo_pagina }}{% endblock %}
 
-{% block page_title %}Nueva entrada{% endblock %}
+{% block page_title %}{{ titulo_pagina }}{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -68,8 +68,8 @@
                     </div>
 
                     <div class="d-flex justify-content-end gap-2 mt-4">
-                        <a href="{% url 'entradas' %}" class="btn btn-outline-light rounded-pill px-4">Cancelar</a>
-                        <button type="submit" class="btn btn-rosa">💾 Guardar entrada</button>
+                        <a href="{% url 'entrada_lista' %}" class="btn btn-light rounded-pill px-4">Cancelar</a>
+                        <button type="submit" class="btn btn-rosa">💾 Guardar</button>
                     </div>
                 </form>
             </div>
