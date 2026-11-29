@@ -19,7 +19,7 @@ from .serializer import EtiquetaSerializer
 from .serializer import EntradaDiarioSerializer
 from .serializer import HistorialEntradaSerializer
 
-# Los formularios viven en forms.py (no se definen aquí)
+
 from .forms import UsuarioForm
 from .forms import CategoriaForm
 from .forms import EtiquetaForm
@@ -27,9 +27,7 @@ from .forms import EntradaDiarioForm
 from .forms import HistorialEntradaForm
 
 
-# ======================================================
-#  VISTA PÚBLICA: bienvenida (login contra la tabla Usuario)
-# ======================================================
+
 def inicio(request):
     """Pantalla de bienvenida. Es la ÚNICA vista pública de la aplicación."""
     if request.session.get('usuario_id'):
@@ -46,7 +44,6 @@ def inicio(request):
             if check_password(clave, usuario.contrasena):
                 valido = True
             elif usuario.contrasena == clave:
-                # Usuario antiguo con contraseña en texto plano: se migra a hash.
                 usuario.contrasena = make_password(clave)
                 usuario.save(update_fields=['contrasena'])
                 valido = True
@@ -64,9 +61,7 @@ def salir(request):
     return redirect('inicio')
 
 
-# ======================================================
-#  MIXIN BASE para todas las vistas privadas
-# ======================================================
+
 class CrudMixin:
     """
     - Exige haber iniciado sesión (si no, vuelve a la bienvenida).
@@ -79,10 +74,11 @@ class CrudMixin:
     def dispatch(self, request, *args, **kwargs):
         usuario_id = request.session.get('usuario_id')
         self.usuario_sesion = Usuario.objects.filter(id=usuario_id).first() if usuario_id else None
-        if self.usuario_sesion is None:       # sin sesión o usuario eliminado
+        if self.usuario_sesion is None:       
             request.session.flush()
             return redirect('inicio')
         return super().dispatch(request, *args, **kwargs)
+
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
@@ -92,7 +88,7 @@ class CrudMixin:
         return contexto
 
 
-PLANTILLA_FORM = 'diario_personal/form_generico.html'
+PLANTILLA_FORM = 'diario_personal/form_crud.html'
 PLANTILLA_ELIMINAR = 'diario_personal/confirmar_eliminar.html'
 
 
