@@ -4,15 +4,13 @@ from django.contrib.auth.hashers import make_password
 from .models import Usuario, Categoria, Etiqueta, EntradaDiario, HistorialEntrada
 
 
-# Formatos que el <input type="date|time"> del navegador necesita para
-# mostrar el valor guardado cuando se EDITA un registro.
+
 FORMATO_FECHA = '%Y-%m-%d'
 FORMATO_HORA = '%H:%M'
 
 
-# ======================================================
-#  USUARIO
-# ======================================================
+
+
 class UsuarioForm(forms.ModelForm):
     class Meta:
         model = Usuario
@@ -66,9 +64,7 @@ class UsuarioForm(forms.ModelForm):
         return usuario
 
 
-# ======================================================
-#  CATEGORÍA
-# ======================================================
+
 class CategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
@@ -82,9 +78,8 @@ class CategoriaForm(forms.ModelForm):
         }
 
 
-# ======================================================
-#  ETIQUETA
-# ======================================================
+
+
 class EtiquetaForm(forms.ModelForm):
     class Meta:
         model = Etiqueta
@@ -96,10 +91,7 @@ class EtiquetaForm(forms.ModelForm):
         }
 
 
-# ======================================================
-#  ENTRADA DE DIARIO
-#  (el usuario NO se muestra: se asigna desde la sesión en la vista)
-# ======================================================
+
 class EntradaDiarioForm(forms.ModelForm):
     class Meta:
         model = EntradaDiario
@@ -137,9 +129,8 @@ class EntradaDiarioForm(forms.ModelForm):
         self.fields['categoria'].empty_label = '- Selecciona una opción -'
 
 
-# ======================================================
-#  HISTORIAL DE ENTRADA
-# ======================================================
+
+
 class HistorialEntradaForm(forms.ModelForm):
     class Meta:
         model = HistorialEntrada

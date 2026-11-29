@@ -96,10 +96,14 @@ PLANTILLA_FORM = 'diario_personal/form_generico.html'
 PLANTILLA_ELIMINAR = 'diario_personal/confirmar_eliminar.html'
 
 
-# ======================================================
-#  USUARIO
-# ======================================================
-class UsuarioListView(CrudMixin, ListView):
+
+class UsuarioPropioMixin:
+    """Cada usuario solo puede ver, editar o eliminar SU propia cuenta."""
+    def get_queryset(self):
+        return Usuario.objects.filter(pk=self.usuario_sesion.pk)
+
+
+class UsuarioListView(CrudMixin, UsuarioPropioMixin, ListView):
     model = Usuario
     template_name = 'diario_personal/usuarios/usuario_lista.html'
     context_object_name = 'usuarios'
@@ -107,7 +111,7 @@ class UsuarioListView(CrudMixin, ListView):
     titulo_pagina = 'Usuarios'
 
 
-class UsuarioDetailView(CrudMixin, DetailView):
+class UsuarioDetailView(CrudMixin, UsuarioPropioMixin, DetailView):
     model = Usuario
     template_name = 'diario_personal/usuarios/usuario_detalle.html'
     context_object_name = 'usuario'
@@ -124,7 +128,7 @@ class UsuarioCreateView(CrudMixin, SuccessMessageMixin, CreateView):
     url_cancelar = reverse_lazy('usuario_lista')
 
 
-class UsuarioUpdateView(CrudMixin, SuccessMessageMixin, UpdateView):
+class UsuarioUpdateView(CrudMixin, UsuarioPropioMixin, SuccessMessageMixin, UpdateView):
     model = Usuario
     form_class = UsuarioForm
     template_name = PLANTILLA_FORM
@@ -134,18 +138,20 @@ class UsuarioUpdateView(CrudMixin, SuccessMessageMixin, UpdateView):
     url_cancelar = reverse_lazy('usuario_lista')
 
 
-class UsuarioDeleteView(CrudMixin, SuccessMessageMixin, DeleteView):
+class UsuarioDeleteView(CrudMixin, UsuarioPropioMixin, DeleteView):
     model = Usuario
     template_name = PLANTILLA_ELIMINAR
-    success_url = reverse_lazy('usuario_lista')
-    success_message = 'Usuario eliminado correctamente'
-    titulo_pagina = 'Eliminar usuario'
+    success_url = reverse_lazy('inicio')      # al borrar su cuenta vuelve a la bienvenida
+    titulo_pagina = 'Eliminar mi cuenta'
     url_cancelar = reverse_lazy('usuario_lista')
 
+    def form_valid(self, form):
+        respuesta = super().form_valid(form)
+        self.request.session.flush()          # la cuenta ya no existe: se cierra la sesión
+        return respuesta
 
-# ======================================================
-#  CATEGORÍA
-# ======================================================
+
+
 class CategoriaListView(CrudMixin, ListView):
     model = Categoria
     template_name = 'diario_personal/categorias/categoria_lista.html'
@@ -190,9 +196,7 @@ class CategoriaDeleteView(CrudMixin, SuccessMessageMixin, DeleteView):
     url_cancelar = reverse_lazy('categoria_lista')
 
 
-# ======================================================
-#  ETIQUETA
-# ======================================================
+
 class EtiquetaListView(CrudMixin, ListView):
     model = Etiqueta
     template_name = 'diario_personal/etiquetas/etiqueta_lista.html'
@@ -237,9 +241,7 @@ class EtiquetaDeleteView(CrudMixin, SuccessMessageMixin, DeleteView):
     url_cancelar = reverse_lazy('etiqueta_lista')
 
 
-# ======================================================
-#  ENTRADA DE DIARIO (cada usuario solo ve y modifica SUS entradas)
-# ======================================================
+
 class EntradaQuerysetMixin:
     def get_queryset(self):
         return (EntradaDiario.objects
@@ -296,9 +298,8 @@ class EntradaDeleteView(CrudMixin, EntradaQuerysetMixin, SuccessMessageMixin, De
     url_cancelar = reverse_lazy('entrada_lista')
 
 
-# ======================================================
-#  HISTORIAL DE ENTRADA (solo el historial de las entradas del usuario)
-# ======================================================
+
+
 class HistorialQuerysetMixin:
     def get_queryset(self):
         return (HistorialEntrada.objects
@@ -358,9 +359,7 @@ class HistorialDeleteView(CrudMixin, HistorialQuerysetMixin, SuccessMessageMixin
     url_cancelar = reverse_lazy('historial_lista')
 
 
-# ======================================================
-#  API REST (sin cambios)
-# ======================================================
+
 class UsuarioViewSet(viewsets.ModelViewSet):
     queryset = Usuario.objects.all()
     serializer_class = UsuarioSerializer
