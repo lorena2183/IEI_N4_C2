@@ -518,4 +518,4 @@ Proyecto desarrollado como parte de la asignatura de programación Backend, util
 
 **Base de datos:** MySQL.
 
-**Lenguaje de programación:** Python.
+**Lenguaje de programación:** Python..
