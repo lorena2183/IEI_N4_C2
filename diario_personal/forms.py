@@ -51,12 +51,11 @@ class UsuarioForm(forms.ModelForm):
     def clean_contrasena(self):
         clave = self.cleaned_data.get('contrasena')
         if not clave and self._contrasena_anterior:
-            return self._contrasena_anterior      # no se cambió la contraseña
+            return self._contrasena_anterior   
         return clave
 
     def save(self, commit=True):
         usuario = super().save(commit=False)
-        # Si la contraseña cambió (o es nueva) se guarda encriptada, nunca en texto plano.
         if usuario.contrasena != self._contrasena_anterior:
             usuario.contrasena = make_password(usuario.contrasena)
         if commit:
