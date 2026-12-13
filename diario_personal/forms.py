@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import Group, Permission
 
 from .models import Usuario, Categoria, Etiqueta, EntradaDiario, HistorialEntrada
@@ -8,6 +9,12 @@ from .models import Usuario, Categoria, Etiqueta, EntradaDiario, HistorialEntrad
 
 FORMATO_FECHA = '%Y-%m-%d'
 FORMATO_HORA = '%H:%M'
+
+
+class UsuarioAuthenticationForm(AuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].label = 'Nombre de usuario'
 
 
 

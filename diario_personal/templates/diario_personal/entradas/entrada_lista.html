@@ -5,7 +5,9 @@
 {% block page_title %}Mi diario <span class="badge badge-rosa fs-6 align-middle">{{ entradas|length }}</span>{% endblock %}
 
 {% block page_actions %}
+    {% if perms.diario_personal.add_entradadiario %}
     <a href="{% url 'entrada_crear' %}" class="btn btn-rosa">✨ Nueva entrada</a>
+    {% endif %}
 {% endblock %}
 
 {% block extra_js %}
@@ -76,14 +78,16 @@ document.addEventListener('click', function (event) {
                         </td>
                         <td class="text-nowrap text-end">
                             <a href="{% url 'entrada_detalle' e.pk %}" class="btn btn-sm btn-outline-info rounded-pill">👁️ Ver</a>
-                            <a href="{% url 'entrada_editar' e.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">✏️ Editar</a>
+                            {% if perms.diario_personal.change_entradadiario %}<a href="{% url 'entrada_editar' e.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">✏️ Editar</a>{% endif %}
+                            {% if perms.diario_personal.change_entradadiario %}
                             <button type="button"
                                     class="btn btn-sm {% if e.habilitado %}btn-outline-warning{% else %}btn-outline-success{% endif %} rounded-pill cambiar-estado"
                                     data-url="{% url 'entrada_cambiar_estado' e.pk %}"
                                     data-current="{{ e.habilitado|yesno:'true,false' }}">
                                 {% if e.habilitado %}Deshabilitar{% else %}Habilitar{% endif %}
                             </button>
-                            <a href="{% url 'entrada_eliminar' e.pk %}" class="btn btn-sm btn-outline-danger rounded-pill">🗑️ Eliminar</a>
+                            {% endif %}
+                            {% if perms.diario_personal.delete_entradadiario %}<a href="{% url 'entrada_eliminar' e.pk %}" class="btn btn-sm btn-outline-danger rounded-pill">🗑️ Eliminar</a>{% endif %}
                         </td>
                     </tr>
                     {% endfor %}
@@ -94,7 +98,7 @@ document.addEventListener('click', function (event) {
         <div class="vacio">
             <span class="icono">📔</span>
             Aún no tienes entradas en tu diario.<br>
-            <a href="{% url 'entrada_crear' %}" class="btn btn-rosa mt-3">✨ Escribir la primera</a>
+            {% if perms.diario_personal.add_entradadiario %}<a href="{% url 'entrada_crear' %}" class="btn btn-rosa mt-3">✨ Escribir la primera</a>{% endif %}
         </div>
         {% endif %}
     </div>

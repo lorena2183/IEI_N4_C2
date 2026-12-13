@@ -32,8 +32,8 @@
 
                 <div class="d-flex justify-content-end gap-2 mt-4">
                     <a href="{% url 'historial_lista' %}" class="btn btn-light rounded-pill px-4">← Volver</a>
-                    <a href="{% url 'historial_editar' cambio.pk %}" class="btn btn-rosa">✏️ Editar</a>
-                    <a href="{% url 'historial_eliminar' cambio.pk %}" class="btn btn-outline-danger rounded-pill px-4">🗑️ Eliminar</a>
+                    {% if perms.diario_personal.change_historialentrada %}<a href="{% url 'historial_editar' cambio.pk %}" class="btn btn-rosa">✏️ Editar</a>{% endif %}
+                    {% if perms.diario_personal.delete_historialentrada %}<a href="{% url 'historial_eliminar' cambio.pk %}" class="btn btn-outline-danger rounded-pill px-4">🗑️ Eliminar</a>{% endif %}
                 </div>
             </div>
         </div>

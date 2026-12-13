@@ -5,7 +5,9 @@
 {% block page_title %}Etiquetas <span class="badge badge-rosa fs-6 align-middle">{{ etiquetas|length }}</span>{% endblock %}
 
 {% block page_actions %}
+    {% if perms.diario_personal.add_etiqueta %}
     <a href="{% url 'etiqueta_crear' %}" class="btn btn-rosa">✨ Nueva etiqueta</a>
+    {% endif %}
 {% endblock %}
 
 {% block content %}
@@ -30,8 +32,8 @@
                         <td data-order="{{ e.created_at|date:'Y-m-d H:i' }}">{{ e.created_at|date:"d/m/Y H:i" }}</td>
                         <td class="text-nowrap text-end">
                             <a href="{% url 'etiqueta_detalle' e.pk %}" class="btn btn-sm btn-outline-info rounded-pill">👁️ Ver</a>
-                            <a href="{% url 'etiqueta_editar' e.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">✏️ Editar</a>
-                            <a href="{% url 'etiqueta_eliminar' e.pk %}" class="btn btn-sm btn-outline-danger rounded-pill">🗑️ Eliminar</a>
+                            {% if perms.diario_personal.change_etiqueta %}<a href="{% url 'etiqueta_editar' e.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">✏️ Editar</a>{% endif %}
+                            {% if perms.diario_personal.delete_etiqueta %}<a href="{% url 'etiqueta_eliminar' e.pk %}" class="btn btn-sm btn-outline-danger rounded-pill">🗑️ Eliminar</a>{% endif %}
                         </td>
                     </tr>
                     {% endfor %}
@@ -42,7 +44,7 @@
         <div class="vacio">
             <span class="icono">🏷️</span>
             No hay etiquetas registradas todavía.<br>
-            <a href="{% url 'etiqueta_crear' %}" class="btn btn-rosa mt-3">✨ Crear la primera</a>
+            {% if perms.diario_personal.add_etiqueta %}<a href="{% url 'etiqueta_crear' %}" class="btn btn-rosa mt-3">✨ Crear la primera</a>{% endif %}
         </div>
         {% endif %}
     </div>

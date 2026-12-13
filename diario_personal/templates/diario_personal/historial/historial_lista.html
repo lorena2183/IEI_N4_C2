@@ -5,7 +5,9 @@
 {% block page_title %}Historial <span class="badge badge-rosa fs-6 align-middle">{{ historial|length }}</span>{% endblock %}
 
 {% block page_actions %}
+    {% if perms.diario_personal.add_historialentrada %}
     <a href="{% url 'historial_crear' %}" class="btn btn-rosa">✨ Nuevo cambio</a>
+    {% endif %}
 {% endblock %}
 
 {% block content %}
@@ -41,8 +43,8 @@
                         <td class="small">{{ h.comentario|default:"—" }}</td>
                         <td class="text-nowrap text-end">
                             <a href="{% url 'historial_detalle' h.pk %}" class="btn btn-sm btn-outline-info rounded-pill">👁️ Ver</a>
-                            <a href="{% url 'historial_editar' h.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">✏️ Editar</a>
-                            <a href="{% url 'historial_eliminar' h.pk %}" class="btn btn-sm btn-outline-danger rounded-pill">🗑️ Eliminar</a>
+                            {% if perms.diario_personal.change_historialentrada %}<a href="{% url 'historial_editar' h.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">✏️ Editar</a>{% endif %}
+                            {% if perms.diario_personal.delete_historialentrada %}<a href="{% url 'historial_eliminar' h.pk %}" class="btn btn-sm btn-outline-danger rounded-pill">🗑️ Eliminar</a>{% endif %}
                         </td>
                     </tr>
                     {% endfor %}
@@ -53,7 +55,7 @@
         <div class="vacio">
             <span class="icono">🕑</span>
             Todavía no hay cambios de estado registrados.<br>
-            <a href="{% url 'historial_crear' %}" class="btn btn-rosa mt-3">✨ Registrar el primero</a>
+            {% if perms.diario_personal.add_historialentrada %}<a href="{% url 'historial_crear' %}" class="btn btn-rosa mt-3">✨ Registrar el primero</a>{% endif %}
         </div>
         {% endif %}
     </div>

@@ -22,8 +22,8 @@
 
                 <div class="d-flex justify-content-end gap-2 mt-4">
                     <a href="{% url 'etiqueta_lista' %}" class="btn btn-light rounded-pill px-4">← Volver</a>
-                    <a href="{% url 'etiqueta_editar' etiqueta.pk %}" class="btn btn-rosa">✏️ Editar</a>
-                    <a href="{% url 'etiqueta_eliminar' etiqueta.pk %}" class="btn btn-outline-danger rounded-pill px-4">🗑️ Eliminar</a>
+                    {% if perms.diario_personal.change_etiqueta %}<a href="{% url 'etiqueta_editar' etiqueta.pk %}" class="btn btn-rosa">✏️ Editar</a>{% endif %}
+                    {% if perms.diario_personal.delete_etiqueta %}<a href="{% url 'etiqueta_eliminar' etiqueta.pk %}" class="btn btn-outline-danger rounded-pill px-4">🗑️ Eliminar</a>{% endif %}
                 </div>
             </div>
         </div>

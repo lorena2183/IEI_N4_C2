@@ -25,8 +25,8 @@
 
                 <div class="d-flex justify-content-end gap-2 mt-4">
                     <a href="{% url 'categoria_lista' %}" class="btn btn-light rounded-pill px-4">← Volver</a>
-                    <a href="{% url 'categoria_editar' categoria.pk %}" class="btn btn-rosa">✏️ Editar</a>
-                    <a href="{% url 'categoria_eliminar' categoria.pk %}" class="btn btn-outline-danger rounded-pill px-4">🗑️ Eliminar</a>
+                    {% if perms.diario_personal.change_categoria %}<a href="{% url 'categoria_editar' categoria.pk %}" class="btn btn-rosa">✏️ Editar</a>{% endif %}
+                    {% if perms.diario_personal.delete_categoria %}<a href="{% url 'categoria_eliminar' categoria.pk %}" class="btn btn-outline-danger rounded-pill px-4">🗑️ Eliminar</a>{% endif %}
                 </div>
             </div>
         </div>

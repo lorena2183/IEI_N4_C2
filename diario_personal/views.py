@@ -43,7 +43,11 @@ def inicio(request):
 
     error = None
     if request.method == 'POST':
-        nombre = request.POST.get('nombre_usuario', '').strip()
+        nombre = (
+            request.POST.get('nombre_usuario')
+            or request.POST.get('username')
+            or ''
+        ).strip()
         clave = request.POST.get('contrasena') or request.POST.get('password', '')
         usuario = authenticate(request, nombre_usuario=nombre, password=clave)
         if usuario is not None:

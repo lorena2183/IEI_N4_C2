@@ -86,20 +86,28 @@
                            href="{% url 'entrada_lista' %}">📔 Mi diario</a>
                     </li>
                     <li class="nav-item">
+                        {% if perms.diario_personal.view_categoria %}
                         <a class="nav-link {% if actual|slice:':9' == 'categoria' %}active{% endif %}"
                            href="{% url 'categoria_lista' %}">🗂️ Categorías</a>
+                        {% endif %}
                     </li>
                     <li class="nav-item">
+                        {% if perms.diario_personal.view_etiqueta %}
                         <a class="nav-link {% if actual|slice:':8' == 'etiqueta' %}active{% endif %}"
                            href="{% url 'etiqueta_lista' %}">🏷️ Etiquetas</a>
+                        {% endif %}
                     </li>
                     <li class="nav-item">
+                        {% if perms.diario_personal.view_historialentrada %}
                         <a class="nav-link {% if actual|slice:':9' == 'historial' %}active{% endif %}"
                            href="{% url 'historial_lista' %}">🕑 Historial</a>
+                        {% endif %}
                     </li>
                     <li class="nav-item">
+                        {% if perms.diario_personal.view_usuario %}
                         <a class="nav-link {% if actual|slice:':7' == 'usuario' %}active{% endif %}"
                            href="{% url 'usuario_lista' %}">👤 Usuarios</a>
+                        {% endif %}
                     </li>
                     {% if perms.auth.view_group %}
                     <li class="nav-item">

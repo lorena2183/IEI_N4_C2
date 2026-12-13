@@ -5,7 +5,9 @@
 {% block page_title %}Mi cuenta <span class="badge badge-rosa fs-6 align-middle">{{ usuarios|length }}</span>{% endblock %}
 
 {% block page_actions %}
+    {% if perms.diario_personal.add_usuario %}
     <a href="{% url 'usuario_crear' %}" class="btn btn-rosa">✨ Nuevo usuario</a>
+    {% endif %}
 {% endblock %}
 
 {% block content %}
@@ -34,8 +36,8 @@
                         <td data-order="{{ u.created_at|date:'Y-m-d H:i' }}">{{ u.created_at|date:"d/m/Y H:i" }}</td>
                         <td class="text-nowrap text-end">
                             <a href="{% url 'usuario_detalle' u.pk %}" class="btn btn-sm btn-outline-info rounded-pill">👁️ Ver</a>
-                            <a href="{% url 'usuario_editar' u.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">✏️ Editar</a>
-                            <a href="{% url 'usuario_eliminar' u.pk %}" class="btn btn-sm btn-outline-danger rounded-pill">🗑️ Eliminar</a>
+                            {% if perms.diario_personal.change_usuario %}<a href="{% url 'usuario_editar' u.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">✏️ Editar</a>{% endif %}
+                            {% if perms.diario_personal.delete_usuario %}<a href="{% url 'usuario_eliminar' u.pk %}" class="btn btn-sm btn-outline-danger rounded-pill">🗑️ Eliminar</a>{% endif %}
                         </td>
                     </tr>
                     {% endfor %}
@@ -46,7 +48,7 @@
         <div class="vacio">
             <span class="icono">👤</span>
             No hay usuarios registrados todavía.<br>
-            <a href="{% url 'usuario_crear' %}" class="btn btn-rosa mt-3">✨ Crear el primero</a>
+            {% if perms.diario_personal.add_usuario %}<a href="{% url 'usuario_crear' %}" class="btn btn-rosa mt-3">✨ Crear el primero</a>{% endif %}
         </div>
         {% endif %}
     </div>
