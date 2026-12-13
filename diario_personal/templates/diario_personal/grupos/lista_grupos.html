@@ -1,0 +1,26 @@
+{% extends "diario_personal/base.html" %}
+{% block title %}Grupos{% endblock %}
+{% block page_title %}Grupos{% endblock %}
+{% block page_actions %}
+{% if perms.auth.add_group %}
+<a href="{% url 'grupo_crear' %}" class="btn btn-rosa">Nuevo grupo</a>
+{% endif %}
+{% endblock %}
+{% block content %}
+<table class="table table-hover">
+    <thead><tr><th>Nombre</th><th>Acciones</th></tr></thead>
+    <tbody>
+    {% for grupo in grupos %}
+        <tr>
+            <td>{{ grupo.name }}</td>
+            <td>
+                {% if perms.auth.change_group %}<a href="{% url 'grupo_editar' grupo.pk %}">Editar</a>{% endif %}
+                {% if perms.auth.delete_group %}<a href="{% url 'grupo_eliminar' grupo.pk %}">Eliminar</a>{% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="2">No hay grupos.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

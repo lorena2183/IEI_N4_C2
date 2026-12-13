@@ -1,0 +1,13 @@
+{% extends "diario_personal/base.html" %}
+{% block title %}Administrar grupo{% endblock %}
+{% block page_title %}Administrar grupo{% endblock %}
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div>{{ form.name.label_tag }} {{ form.name }} {{ form.name.errors }}</div>
+    <div>{{ form.permissions.label_tag }} {{ form.permissions }} {{ form.permissions.errors }}</div>
+    <div>{{ form.usuarios.label_tag }} {{ form.usuarios }} {{ form.usuarios.errors }}</div>
+    <button type="submit" class="btn btn-rosa">Guardar</button>
+</form>
+{% endblock %}

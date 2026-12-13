@@ -101,13 +101,22 @@
                         <a class="nav-link {% if actual|slice:':7' == 'usuario' %}active{% endif %}"
                            href="{% url 'usuario_lista' %}">👤 Usuarios</a>
                     </li>
+                    {% if perms.auth.view_group %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if actual|slice:':5' == 'grupo' %}active{% endif %}"
+                           href="{% url 'grupo_lista' %}">👥 Grupos</a>
+                    </li>
+                    {% endif %}
                 </ul>
 
                 <div class="d-flex align-items-center gap-3">
                     {% if usuario_sesion %}
                         <span class="navbar-text text-white">Hola, {{ usuario_sesion.nombre_usuario }} 🌷</span>
                     {% endif %}
-                    <a class="btn btn-outline-light btn-sm rounded-pill px-3" href="{% url 'salir' %}">Salir</a>
+                    <form action="{% url 'logout' %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light btn-sm rounded-pill px-3">Salir</button>
+                    </form>
                 </div>
             </div>
         </div>

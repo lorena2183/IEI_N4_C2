@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Iniciar sesión</title>
+</head>
+<body>
+<h1>Iniciar sesión</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Ingresar</button>
+</form>
+<p><a href="{% url 'password_reset' %}">¿Olvidaste tu contraseña?</a></p>
+<p><a href="{% url 'registro' %}">Crear una cuenta</a></p>
+</body>
+</html>

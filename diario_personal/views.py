@@ -1,11 +1,17 @@
-from django.contrib.auth.hashers import check_password, make_password
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.models import Group
 from django.contrib.messages.views import SuccessMessageMixin
+from django.contrib import messages
 from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
 from django.views.generic import (
     ListView, DetailView, CreateView, UpdateView, DeleteView,
 )
 from rest_framework import viewsets
+from rest_framework.authentication import SessionAuthentication
+from rest_framework.permissions import DjangoModelPermissions
 
 from .models import Usuario
 from .models import Categoria
@@ -21,34 +27,27 @@ from .serializer import HistorialEntradaSerializer
 
 
 from .forms import UsuarioForm
+from .forms import UsuarioRegistroForm
 from .forms import CategoriaForm
 from .forms import EtiquetaForm
 from .forms import EntradaDiarioForm
 from .forms import HistorialEntradaForm
+from .forms import CambiarEstadoForm, FormularioGrupo
 
 
 
 def inicio(request):
-    """Pantalla de bienvenida. Es la ÚNICA vista pública de la aplicación."""
-    if request.session.get('usuario_id'):
+    """Pantalla de bienvenida. Es la única vista pública de la aplicación."""
+    if request.user.is_authenticated:
         return redirect('entrada_lista')
 
     error = None
     if request.method == 'POST':
         nombre = request.POST.get('nombre_usuario', '').strip()
-        clave = request.POST.get('contrasena', '')
-        usuario = Usuario.objects.filter(nombre_usuario=nombre).first()
-
-        valido = False
-        if usuario:
-            if check_password(clave, usuario.contrasena):
-                valido = True
-            elif usuario.contrasena == clave:
-                usuario.contrasena = make_password(clave)
-                usuario.save(update_fields=['contrasena'])
-                valido = True
-
-        if valido:
+        clave = request.POST.get('contrasena') or request.POST.get('password', '')
+        usuario = authenticate(request, nombre_usuario=nombre, password=clave)
+        if usuario is not None:
+            login(request, usuario)
             request.session['usuario_id'] = usuario.id
             return redirect('entrada_lista')
         error = 'Usuario o contraseña incorrectos. Intenta de nuevo 🌷'
@@ -57,12 +56,12 @@ def inicio(request):
 
 
 def salir(request):
-    request.session.flush()
+    logout(request)
     return redirect('inicio')
 
 
 
-class CrudMixin:
+class CrudMixin(LoginRequiredMixin, PermissionRequiredMixin):
     """
     - Exige haber iniciado sesión (si no, vuelve a la bienvenida).
     - Entrega a los templates el usuario de la sesión, el título de la
@@ -72,12 +71,20 @@ class CrudMixin:
     url_cancelar = None
 
     def dispatch(self, request, *args, **kwargs):
-        usuario_id = request.session.get('usuario_id')
-        self.usuario_sesion = Usuario.objects.filter(id=usuario_id).first() if usuario_id else None
-        if self.usuario_sesion is None:       
-            request.session.flush()
-            return redirect('inicio')
+        self.usuario_sesion = request.user
         return super().dispatch(request, *args, **kwargs)
+
+    def get_permission_required(self):
+        nombre = self.__class__.__name__.lower()
+        if 'create' in nombre:
+            accion = 'add'
+        elif 'delete' in nombre:
+            accion = 'delete'
+        elif 'update' in nombre or 'editar' in nombre or 'cambiar' in nombre:
+            accion = 'change'
+        else:
+            accion = 'view'
+        return [f'{self.model._meta.app_label}.{accion}_{self.model._meta.model_name}']
 
 
     def get_context_data(self, **kwargs):
@@ -355,27 +362,112 @@ class HistorialDeleteView(CrudMixin, HistorialQuerysetMixin, SuccessMessageMixin
     url_cancelar = reverse_lazy('historial_lista')
 
 
+class CambiarEstadoView(CrudMixin, EntradaQuerysetMixin, UpdateView):
+    model = EntradaDiario
+    form_class = CambiarEstadoForm
+
+    def form_valid(self, form):
+        form.save()
+        return redirect('entrada_lista')
+
+
+class GrupoBaseMixin(LoginRequiredMixin, PermissionRequiredMixin):
+    model = Group
+
+
+class ListadoGrupos(GrupoBaseMixin, ListView):
+    permission_required = 'auth.view_group'
+    template_name = 'diario_personal/grupos/lista_grupos.html'
+    context_object_name = 'grupos'
+
+
+class CrearGrupo(GrupoBaseMixin, CreateView):
+    permission_required = 'auth.add_group'
+    form_class = FormularioGrupo
+    template_name = 'diario_personal/grupos/formulario_grupo.html'
+    success_url = reverse_lazy('grupo_lista')
+
+
+class ActualizarGrupo(GrupoBaseMixin, UpdateView):
+    permission_required = 'auth.change_group'
+    form_class = FormularioGrupo
+    template_name = 'diario_personal/grupos/formulario_grupo.html'
+    success_url = reverse_lazy('grupo_lista')
+
+
+class EliminarGrupo(GrupoBaseMixin, DeleteView):
+    permission_required = 'auth.delete_group'
+    template_name = 'diario_personal/grupos/eliminar_grupo.html'
+    success_url = reverse_lazy('grupo_lista')
+
+
+def registro(request):
+    if request.method == 'POST':
+        form = UsuarioRegistroForm(request.POST)
+        if form.is_valid():
+            usuario = form.save()
+            login(request, usuario)
+            request.session['usuario_id'] = usuario.id
+            messages.success(request, 'Registro exitoso. ¡Bienvenido!')
+            return redirect('entrada_lista')
+        messages.error(request, 'No ha sido posible registrarlo. Revisa los campos.')
+    else:
+        form = UsuarioRegistroForm()
+    return render(request, 'registration/registro.html', {'form': form})
+
+
+def error_403(request, exception=None):
+    return render(request, 'diario_personal/403.html', status=403)
+
+
 
 class UsuarioViewSet(viewsets.ModelViewSet):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [DjangoModelPermissions]
     queryset = Usuario.objects.all()
     serializer_class = UsuarioSerializer
 
+    def get_queryset(self):
+        if self.request.user.is_superuser:
+            return Usuario.objects.all()
+        return Usuario.objects.filter(pk=self.request.user.pk)
+
+    def perform_create(self, serializer):
+        serializer.save()
+
 
 class CategoriaViewSet(viewsets.ModelViewSet):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [DjangoModelPermissions]
     queryset = Categoria.objects.all()
     serializer_class = CategoriaSerializer
 
 
 class EtiquetaViewSet(viewsets.ModelViewSet):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [DjangoModelPermissions]
     queryset = Etiqueta.objects.all()
     serializer_class = EtiquetaSerializer
 
 
 class EntradaDiarioViewSet(viewsets.ModelViewSet):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [DjangoModelPermissions]
     queryset = EntradaDiario.objects.all()
     serializer_class = EntradaDiarioSerializer
 
+    def get_queryset(self):
+        return EntradaDiario.objects.filter(usuario=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(usuario=self.request.user)
+
 
 class HistorialEntradaViewSet(viewsets.ModelViewSet):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [DjangoModelPermissions]
     queryset = HistorialEntrada.objects.all()
     serializer_class = HistorialEntradaSerializer
+
+    def get_queryset(self):
+        return HistorialEntrada.objects.filter(entrada__usuario=self.request.user)

@@ -41,6 +41,7 @@ urlpatterns = [
     path('entradas/<int:pk>/', views.EntradaDetailView.as_view(), name='entrada_detalle'),
     path('entradas/<int:pk>/editar/', views.EntradaUpdateView.as_view(), name='entrada_editar'),
     path('entradas/<int:pk>/eliminar/', views.EntradaDeleteView.as_view(), name='entrada_eliminar'),
+    path('entradas/<int:pk>/cambiar_estado/', views.CambiarEstadoView.as_view(), name='entrada_cambiar_estado'),
 
     
     
@@ -49,6 +50,11 @@ urlpatterns = [
     path('historial/<int:pk>/', views.HistorialDetailView.as_view(), name='historial_detalle'),
     path('historial/<int:pk>/editar/', views.HistorialUpdateView.as_view(), name='historial_editar'),
     path('historial/<int:pk>/eliminar/', views.HistorialDeleteView.as_view(), name='historial_eliminar'),
+
+    path('grupos/', views.ListadoGrupos.as_view(), name='grupo_lista'),
+    path('grupos/nuevo/', views.CrearGrupo.as_view(), name='grupo_crear'),
+    path('grupos/<int:pk>/editar/', views.ActualizarGrupo.as_view(), name='grupo_editar'),
+    path('grupos/<int:pk>/eliminar/', views.EliminarGrupo.as_view(), name='grupo_eliminar'),
 
    
     path('salir/', views.salir, name='salir'),

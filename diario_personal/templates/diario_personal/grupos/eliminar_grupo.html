@@ -1,0 +1,11 @@
+{% extends "diario_personal/base.html" %}
+{% block title %}Eliminar grupo{% endblock %}
+{% block page_title %}Eliminar grupo{% endblock %}
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+    <p>¿Eliminar el grupo {{ object.name }}?</p>
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a href="{% url 'grupo_lista' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

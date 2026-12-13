@@ -8,9 +8,32 @@
     <a href="{% url 'entrada_crear' %}" class="btn btn-rosa">✨ Nueva entrada</a>
 {% endblock %}
 
+{% block extra_js %}
+<script>
+document.addEventListener('click', function (event) {
+    const button = event.target.closest('.cambiar-estado');
+    if (!button) return;
+    const formData = new FormData();
+    formData.append('habilitado', button.dataset.current !== 'true');
+    fetch(button.dataset.url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+    }).then(response => {
+        if (response.ok) window.location.reload();
+        else alert('No fue posible cambiar el estado de la entrada.');
+    });
+});
+</script>
+{% endblock %}
+
 {% block content %}
 <div class="card card-diario">
     <div class="card-body">
+        {% csrf_token %}
         {% if entradas %}
         <div class="table-responsive">
             <table class="table table-hover align-middle tabla-datos" style="width:100%">
@@ -22,6 +45,7 @@
                         <th>Etiquetas</th>
                         <th>Estado de ánimo</th>
                         <th>Importancia</th>
+                        <th>Estado</th>
                         <th class="text-end">Acciones</th>
                     </tr>
                 </thead>
@@ -43,9 +67,22 @@
                         </td>
                         <td>{{ e.estado_animo }}</td>
                         <td class="text-center"><span class="badge bg-info">{{ e.nivel_importancia }}</span></td>
+                        <td>
+                            {% if e.habilitado %}
+                                <span class="badge bg-success">Habilitada</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Deshabilitada</span>
+                            {% endif %}
+                        </td>
                         <td class="text-nowrap text-end">
                             <a href="{% url 'entrada_detalle' e.pk %}" class="btn btn-sm btn-outline-info rounded-pill">👁️ Ver</a>
                             <a href="{% url 'entrada_editar' e.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">✏️ Editar</a>
+                            <button type="button"
+                                    class="btn btn-sm {% if e.habilitado %}btn-outline-warning{% else %}btn-outline-success{% endif %} rounded-pill cambiar-estado"
+                                    data-url="{% url 'entrada_cambiar_estado' e.pk %}"
+                                    data-current="{{ e.habilitado|yesno:'true,false' }}">
+                                {% if e.habilitado %}Deshabilitar{% else %}Habilitar{% endif %}
+                            </button>
                             <a href="{% url 'entrada_eliminar' e.pk %}" class="btn btn-sm btn-outline-danger rounded-pill">🗑️ Eliminar</a>
                         </td>
                     </tr>

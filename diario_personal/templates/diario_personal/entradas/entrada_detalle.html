@@ -31,6 +31,15 @@
                     <dt class="col-sm-4">Nivel de importancia</dt>
                     <dd class="col-sm-8"><span class="badge bg-info">{{ entrada.nivel_importancia }}</span></dd>
 
+                    <dt class="col-sm-4">Estado</dt>
+                    <dd class="col-sm-8">
+                        {% if entrada.habilitado %}
+                            <span class="badge bg-success">Habilitada</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Deshabilitada</span>
+                        {% endif %}
+                    </dd>
+
                     <dt class="col-sm-4">Contenido</dt>
                     <dd class="col-sm-8">{{ entrada.contenido|linebreaksbr }}</dd>
 

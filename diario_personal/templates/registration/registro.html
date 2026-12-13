@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Registro</title>
+</head>
+<body>
+<h1>Crear cuenta</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if form.errors %}<p>Registro incorrecto. Revisa los campos.</p>{% endif %}
+    <button type="submit">Registrarse</button>
+</form>
+</body>
+</html>

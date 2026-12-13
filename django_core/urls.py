@@ -23,7 +23,14 @@ from diario_personal import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('accounts/', include('django.contrib.auth.urls')),
+    path('login/', views.inicio, name='login'),
+    path('logout/', views.salir, name='logout'),
+    path('registro/', views.registro, name='registro'),
     path('', views.inicio, name='inicio'),
     path('diario_personal/',include('diario_personal.urls'))
 ]
+
+handler403 = 'diario_personal.views.error_403'
+handler404 = 'django.views.defaults.page_not_found'
 

@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.models import Group, Permission
 
 from .models import Usuario, Categoria, Etiqueta, EntradaDiario, HistorialEntrada
 
@@ -57,10 +58,33 @@ class UsuarioForm(forms.ModelForm):
     def save(self, commit=True):
         usuario = super().save(commit=False)
         if usuario.contrasena != self._contrasena_anterior:
-            usuario.contrasena = make_password(usuario.contrasena)
+            clave = self.cleaned_data['contrasena']
+            usuario.set_password(clave)
+            usuario.contrasena = usuario.password
         if commit:
             usuario.save()
         return usuario
+
+
+class UsuarioRegistroForm(UsuarioForm):
+    contrasena_confirmacion = forms.CharField(
+        label='Confirmar contraseña',
+        required=True,
+        widget=forms.PasswordInput(
+            attrs={'class': 'form-control', 'autocomplete': 'new-password'}
+        ),
+    )
+
+    class Meta(UsuarioForm.Meta):
+        fields = ['nombre_usuario', 'email', 'contrasena', 'contrasena_confirmacion', 'fecha_nacimiento']
+
+    def clean(self):
+        cleaned_data = super().clean()
+        clave = cleaned_data.get('contrasena')
+        confirmacion = cleaned_data.get('contrasena_confirmacion')
+        if clave and confirmacion and clave != confirmacion:
+            self.add_error('contrasena_confirmacion', 'Las contraseñas no coinciden.')
+        return cleaned_data
 
 
 
@@ -156,3 +180,40 @@ class HistorialEntradaForm(forms.ModelForm):
         # Solo se pueden elegir entradas del usuario que inició sesión.
         if usuario is not None:
             self.fields['entrada'].queryset = EntradaDiario.objects.filter(usuario=usuario)
+
+
+class CambiarEstadoForm(forms.ModelForm):
+    class Meta:
+        model = EntradaDiario
+        fields = ['habilitado']
+
+
+class FormularioGrupo(forms.ModelForm):
+    permissions = forms.ModelMultipleChoiceField(
+        queryset=Permission.objects.all(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+    usuarios = forms.ModelMultipleChoiceField(
+        queryset=Usuario.objects.all(),
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+
+    class Meta:
+        model = Group
+        fields = ['name', 'permissions']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-control'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields['usuarios'].initial = self.instance.user_set.all()
+
+    def save(self, commit=True):
+        grupo = super().save(commit=commit)
+        if commit:
+            grupo.user_set.set(self.cleaned_data['usuarios'])
+        return grupo
