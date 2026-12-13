@@ -508,7 +508,19 @@ El administrador de Django se encuentra disponible en:
 http://127.0.0.1:8000/admin/
 ```
 
-## 17. Autoría
+## 17. Pruebas automatizadas
+
+Las pruebas se encuentran en `diario_personal/tests/test_project.py` y utilizan una base SQLite aislada definida en `django_core/test_settings.py`.
+
+Para ejecutarlas:
+
+```bash
+python manage.py test diario_personal.tests.test_project --settings=django_core.test_settings
+```
+
+Las pruebas verifican la autenticación, el cambio de estado, el error 404, el registro, la seguridad de los serializadores y la protección de la API.
+
+## 18. Autoría
 
 Proyecto desarrollado como parte de la asignatura de programación Backend, utilizando Django, MySQL y Django REST Framework.
 

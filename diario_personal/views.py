@@ -424,6 +424,10 @@ def error_403(request, exception=None):
     return render(request, 'diario_personal/403.html', status=403)
 
 
+def error_404(request, exception=None):
+    return render(request, 'diario_personal/404.html', status=404)
+
+
 
 class UsuarioViewSet(viewsets.ModelViewSet):
     authentication_classes = [SessionAuthentication]

@@ -50,5 +50,5 @@ urlpatterns = [
 ]
 
 handler403 = 'diario_personal.views.error_403'
-handler404 = 'django.views.defaults.page_not_found'
+handler404 = 'diario_personal.views.error_404'
 
