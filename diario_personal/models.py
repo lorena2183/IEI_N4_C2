@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.base_user import BaseUserManager
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 
 
@@ -75,11 +76,12 @@ class EntradaDiario(models.Model):
     categoria = models.ForeignKey(Categoria, on_delete=models.CASCADE)
     etiquetas = models.ManyToManyField(Etiqueta, blank=True)
     titulo = models.CharField(max_length=25)
-    contenido = models.TextField(max_length=100)
+    contenido = models.TextField(max_length=1000)
     fecha = models.DateField()
     hora = models.TimeField()
     estado_animo = models.CharField(max_length=25)
-    nivel_importancia = models.IntegerField()
+    nivel_importancia = models.IntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)])
     habilitado = models.BooleanField(default=True)
     created_at = models.DateTimeField(str_fecha_creacion,auto_now_add=True)
     updated_at = models.DateTimeField(str_fecha_actualizacion,auto_now=True)

@@ -5,7 +5,7 @@ CREATE DATABASE IF NOT EXISTS `diario`
 
 
 CREATE USER IF NOT EXISTS 'diario'@'localhost'
-    IDENTIFIED BY 'D1014P';
+    IDENTIFIED BY 'CAMBIAR_POR_TU_CONTRASENA';
 
 
 GRANT ALL PRIVILEGES ON `diario`.* TO 'diario'@'localhost';

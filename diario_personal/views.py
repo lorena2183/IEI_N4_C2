@@ -5,6 +5,7 @@ from django.contrib.auth.models import Group
 from django.contrib.messages.views import SuccessMessageMixin
 from django.contrib import messages
 from django.shortcuts import render, redirect
+from django.views.decorators.http import require_POST
 from django.urls import reverse_lazy
 from django.views.generic import (
     ListView, DetailView, CreateView, UpdateView, DeleteView,
@@ -33,6 +34,7 @@ from .forms import EtiquetaForm
 from .forms import EntradaDiarioForm
 from .forms import HistorialEntradaForm
 from .forms import CambiarEstadoForm, FormularioGrupo
+from .permisos import asignar_grupo_basico
 
 
 
@@ -59,6 +61,7 @@ def inicio(request):
     return render(request, 'diario_personal/inicio.html', {'error': error})
 
 
+@require_POST
 def salir(request):
     logout(request)
     return redirect('inicio')
@@ -369,9 +372,21 @@ class HistorialDeleteView(CrudMixin, HistorialQuerysetMixin, SuccessMessageMixin
 class CambiarEstadoView(CrudMixin, EntradaQuerysetMixin, UpdateView):
     model = EntradaDiario
     form_class = CambiarEstadoForm
+    http_method_names = ['post']          # solo se usa desde el boton de la lista
 
     def form_valid(self, form):
-        form.save()
+        habilitado_antes = form.initial.get('habilitado')
+        entrada = form.save()
+        if habilitado_antes != entrada.habilitado:
+            HistorialEntrada.objects.create(
+                entrada=entrada,
+                estado_anterior='Habilitada' if habilitado_antes else 'Deshabilitada',
+                estado_nuevo='Habilitada' if entrada.habilitado else 'Deshabilitada',
+                comentario='Cambio de estado desde la lista de entradas.',
+            )
+        return redirect('entrada_lista')
+
+    def form_invalid(self, form):
         return redirect('entrada_lista')
 
 
@@ -410,6 +425,7 @@ def registro(request):
         form = UsuarioRegistroForm(request.POST)
         if form.is_valid():
             usuario = form.save()
+            asignar_grupo_basico(usuario)   # sin esto el usuario nuevo recibe 403 en todo
             login(request, usuario)
             request.session['usuario_id'] = usuario.id
             messages.success(request, 'Registro exitoso. ¡Bienvenido!')

@@ -3,6 +3,7 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import Group, Permission
 
+from .permisos import asignar_grupo_basico
 from .models import Usuario, Categoria, Etiqueta, EntradaDiario, HistorialEntrada
 
 
@@ -68,8 +69,11 @@ class UsuarioForm(forms.ModelForm):
             clave = self.cleaned_data['contrasena']
             usuario.set_password(clave)
             usuario.contrasena = usuario.password
+        es_nuevo = usuario.pk is None
         if commit:
             usuario.save()
+            if es_nuevo and not usuario.is_superuser:
+                asignar_grupo_basico(usuario)
         return usuario
 
 

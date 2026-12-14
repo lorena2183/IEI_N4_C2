@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from diario_personal.models import Usuario, Categoria, EntradaDiario
+from diario_personal.models import Usuario, Categoria, EntradaDiario, HistorialEntrada
 from diario_personal.serializer import EntradaDiarioSerializer, UsuarioSerializer
 
 
@@ -126,3 +126,33 @@ class IndicacionesCrudAuthTests(TestCase):
         client = APIClient()
         response = client.get('/diario_personal/Usuario/')
         self.assertIn(response.status_code, (401, 403))
+
+
+    def test_usuario_registrado_puede_usar_el_diario(self):
+        self.client.post(reverse('registro'), {
+            'nombre_usuario': 'nuevo2',
+            'email': 'nuevo2@example.com',
+            'contrasena': 'ClaveSegura123',
+            'contrasena_confirmacion': 'ClaveSegura123',
+            'fecha_nacimiento': '2001-01-01',
+        })
+        for nombre in ('entrada_lista', 'entrada_crear', 'categoria_lista', 'historial_lista'):
+            self.assertEqual(self.client.get(reverse(nombre)).status_code, 200, nombre)
+
+    def test_cambiar_estado_registra_historial_y_no_acepta_get(self):
+        self.client.force_login(self.usuario)
+        self.usuario.user_permissions.add(Permission.objects.get(codename='change_entradadiario'))
+        entrada = EntradaDiario.objects.create(
+            usuario=Usuario.objects.get(pk=self.usuario.pk), categoria=self.categoria,
+            titulo='E', contenido='C', fecha=timezone.localdate(),
+            hora=timezone.localtime().time(), estado_animo='Feliz', nivel_importancia=3)
+        url = reverse('entrada_cambiar_estado', args=[entrada.pk])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.client.post(url, {})   # checkbox sin marcar = deshabilitar
+        self.assertEqual(HistorialEntrada.objects.filter(entrada=entrada).count(), 1)
+
+    def test_salir_solo_por_post(self):
+        self.client.force_login(self.usuario)
+        self.assertEqual(self.client.get(reverse('salir')).status_code, 405)
+        self.client.post(reverse('logout'))
+        self.assertNotIn('_auth_user_id', self.client.session)
